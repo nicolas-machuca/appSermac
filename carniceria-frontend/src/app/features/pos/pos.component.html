@@ -1,0 +1,267 @@
+<div class="h-full flex flex-col">
+  <!-- Header -->
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-900">Punto de Venta</h1>
+    <p class="text-gray-600 mt-1">
+      Usuario: <span class="font-semibold">{{ currentUser()?.nombre }}</span> -
+      Sucursal ID: <span class="font-semibold">{{ currentUser()?.id_sucursal }}</span>
+    </p>
+  </div>
+
+  <!-- Main Content: Two Columns -->
+  <div class="flex-1 flex gap-6 overflow-hidden">
+    <!-- LEFT PANEL: Product List -->
+    <div class="flex-1 bg-white rounded-lg shadow-md flex flex-col overflow-hidden">
+      <!-- Search and Filters -->
+      <div class="p-4 border-b border-gray-200">
+        <div class="space-y-3">
+          <!-- Search Bar -->
+          <div class="relative">
+            <input
+              type="text"
+              [(ngModel)]="searchTerm"
+              (ngModelChange)="searchTerm.set($event)"
+              placeholder="Buscar productos por nombre o código..."
+              class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+            <svg class="absolute left-3 top-2.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+
+          <!-- Category Filter -->
+          <div class="flex gap-2 overflow-x-auto pb-2">
+            <button
+              (click)="filterByCategory(null)"
+              [class.bg-blue-500]="selectedCategory() === null"
+              [class.text-white]="selectedCategory() === null"
+              [class.bg-gray-200]="selectedCategory() !== null"
+              [class.text-gray-700]="selectedCategory() !== null"
+              class="px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap hover:bg-blue-600 transition-colors"
+            >
+              Todos
+            </button>
+            <button
+              *ngFor="let category of categories()"
+              (click)="filterByCategory(category.id_categoria)"
+              [class.bg-blue-500]="selectedCategory() === category.id_categoria"
+              [class.text-white]="selectedCategory() === category.id_categoria"
+              [class.bg-gray-200]="selectedCategory() !== category.id_categoria"
+              [class.text-gray-700]="selectedCategory() !== category.id_categoria"
+              class="px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap hover:bg-blue-600 transition-colors"
+            >
+              {{ category.nombre }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div class="flex-1 overflow-y-auto p-4">
+        <div *ngIf="loading()" class="text-center py-8">
+          <p class="text-gray-500">Cargando productos...</p>
+        </div>
+
+        <div *ngIf="!loading() && filteredProducts().length === 0" class="text-center py-8">
+          <p class="text-gray-500">No se encontraron productos</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div
+            *ngFor="let product of filteredProducts()"
+            (click)="addToCart(product)"
+            class="border border-gray-200 rounded-lg p-4 hover:shadow-lg hover:border-blue-500 cursor-pointer transition-all"
+          >
+            <div class="flex items-start justify-between mb-2">
+              <div class="flex-1">
+                <h3 class="font-semibold text-gray-900">{{ product.nombre }}</h3>
+                <p class="text-xs text-gray-500">{{ product.codigo }}</p>
+              </div>
+              <!-- Dual Unit Indicator -->
+              <span
+                *ngIf="DualUnitHelper.hasDualUnit(product)"
+                class="ml-2 px-2 py-1 bg-purple-100 text-purple-700 text-xs font-medium rounded-full"
+                title="Producto con unidad dual"
+              >
+                DUAL
+              </span>
+            </div>
+
+            <div class="mt-2">
+              <p class="text-sm text-gray-600">{{ product.categoria.nombre }}</p>
+              <div class="flex items-baseline justify-between mt-2">
+                <p class="text-lg font-bold text-green-600">${{ product.precio_venta.toFixed(2) }}</p>
+                <p class="text-xs text-gray-500">
+                  {{ product.unidad_medida }}
+                  <span *ngIf="DualUnitHelper.hasDualUnit(product)">
+                    / {{ product.unidad_medida_secundaria }}
+                  </span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: Shopping Cart -->
+    <div class="w-96 bg-white rounded-lg shadow-md flex flex-col overflow-hidden">
+      <!-- Cart Header -->
+      <div class="p-4 bg-blue-600 text-white">
+        <h2 class="text-xl font-bold">Carrito de Compra</h2>
+        <p class="text-sm opacity-90">{{ cartItemCount() }} producto(s)</p>
+      </div>
+
+      <!-- Cart Items -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-3">
+        <div *ngIf="cart().length === 0" class="text-center py-8">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <p class="mt-2 text-gray-500">El carrito está vacío</p>
+          <p class="text-sm text-gray-400">Haga clic en un producto para agregarlo</p>
+        </div>
+
+        <div
+          *ngFor="let item of cart(); let i = index"
+          class="border border-gray-200 rounded-lg p-3 bg-gray-50"
+        >
+          <!-- Product Name & Remove Button -->
+          <div class="flex items-start justify-between mb-2">
+            <div class="flex-1">
+              <h4 class="font-semibold text-gray-900 text-sm">{{ item.product.nombre }}</h4>
+              <p class="text-xs text-gray-500">Precio: ${{ item.precio_unitario.toFixed(2) }}</p>
+            </div>
+            <button
+              (click)="removeFromCart(i)"
+              class="text-red-600 hover:text-red-800 ml-2"
+              title="Eliminar del carrito"
+            >
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Unit Selector (for dual unit products) -->
+          <div *ngIf="DualUnitHelper.hasDualUnit(item.product)" class="mb-2">
+            <label class="block text-xs text-gray-600 mb-1">Unidad de venta:</label>
+            <div class="flex gap-2">
+              <button
+                (click)="changeSellingUnit(i, item.product.unidad_medida!)"
+                [class.bg-blue-500]="item.unidad_vendida === item.product.unidad_medida"
+                [class.text-white]="item.unidad_vendida === item.product.unidad_medida"
+                [class.bg-gray-200]="item.unidad_vendida !== item.product.unidad_medida"
+                [class.text-gray-700]="item.unidad_vendida !== item.product.unidad_medida"
+                class="flex-1 px-3 py-1 rounded text-xs font-medium"
+              >
+                {{ item.product.unidad_medida }}
+              </button>
+              <button
+                (click)="changeSellingUnit(i, item.product.unidad_medida_secundaria!)"
+                [class.bg-blue-500]="item.unidad_vendida === item.product.unidad_medida_secundaria"
+                [class.text-white]="item.unidad_vendida === item.product.unidad_medida_secundaria"
+                [class.bg-gray-200]="item.unidad_vendida !== item.product.unidad_medida_secundaria"
+                [class.text-gray-700]="item.unidad_vendida !== item.product.unidad_medida_secundaria"
+                class="flex-1 px-3 py-1 rounded text-xs font-medium"
+              >
+                {{ item.product.unidad_medida_secundaria }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Quantity Input -->
+          <div class="mb-2">
+            <label class="block text-xs text-gray-600 mb-1">Cantidad:</label>
+            <input
+              type="number"
+              [value]="item.cantidad"
+              (input)="updateQuantity(i, +($any($event.target).value))"
+              [step]="getInputStep(item.unidad_vendida)"
+              [min]="getInputStep(item.unidad_vendida)"
+              class="w-full px-3 py-1 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+
+          <!-- Conversion Display -->
+          <div *ngIf="getConversionText(item)" class="mb-2">
+            <p class="text-xs text-purple-600 font-medium">
+              {{ getConversionText(item) }}
+            </p>
+          </div>
+
+          <!-- Subtotal -->
+          <div class="flex items-center justify-between pt-2 border-t border-gray-300">
+            <span class="text-xs text-gray-600">Subtotal:</span>
+            <span class="text-sm font-bold text-gray-900">${{ item.subtotal.toFixed(2) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cart Footer: Totals & Actions -->
+      <div class="border-t border-gray-200 p-4 space-y-3 bg-gray-50">
+        <!-- Tipo de Venta -->
+        <div>
+          <label class="block text-xs text-gray-600 mb-1">Tipo de Venta:</label>
+          <select
+            [(ngModel)]="tipoVenta"
+            (ngModelChange)="tipoVenta.set($event)"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          >
+            <option value="CONTADO">CONTADO</option>
+            <option value="CREDITO">CRÉDITO</option>
+          </select>
+        </div>
+
+        <!-- Descuento -->
+        <div>
+          <label class="block text-xs text-gray-600 mb-1">Descuento ($):</label>
+          <input
+            type="number"
+            [(ngModel)]="descuento"
+            (ngModelChange)="descuento.set($event)"
+            min="0"
+            [max]="subtotal()"
+            step="0.01"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          />
+        </div>
+
+        <!-- Totals -->
+        <div class="space-y-1 pt-2 border-t border-gray-300">
+          <div class="flex justify-between text-sm">
+            <span class="text-gray-600">Subtotal:</span>
+            <span class="font-semibold">${{ subtotal().toFixed(2) }}</span>
+          </div>
+          <div class="flex justify-between text-sm">
+            <span class="text-gray-600">Descuento:</span>
+            <span class="font-semibold text-red-600">-${{ totalDescuento().toFixed(2) }}</span>
+          </div>
+          <div class="flex justify-between text-lg font-bold pt-2 border-t border-gray-300">
+            <span>TOTAL:</span>
+            <span class="text-green-600">${{ total().toFixed(2) }}</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-2 pt-2">
+          <button
+            (click)="clearCart()"
+            [disabled]="cart().length === 0"
+            class="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            Vaciar
+          </button>
+          <button
+            (click)="processSale()"
+            [disabled]="cart().length === 0 || processing()"
+            class="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            <span *ngIf="!processing()">Procesar Venta</span>
+            <span *ngIf="processing()">Procesando...</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

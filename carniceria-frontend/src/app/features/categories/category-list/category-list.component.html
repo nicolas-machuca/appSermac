@@ -1,0 +1,187 @@
+<div class="max-w-7xl mx-auto space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900">Categorías</h1>
+      <p class="mt-1 text-sm text-gray-500">Gestión de categorías de productos</p>
+    </div>
+    @if (canCreate()) {
+      <button
+        (click)="createCategory()"
+        class="btn btn-primary"
+      >
+        <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Nueva Categoría
+      </button>
+    }
+  </div>
+
+  <!-- Search Bar -->
+  <div class="card">
+    <div class="flex items-center space-x-4">
+      <div class="flex-1 relative">
+        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+        <input
+          type="text"
+          [value]="searchTerm()"
+          (input)="onSearchChange($event)"
+          placeholder="Buscar categoría por nombre..."
+          class="input pl-10"
+        />
+      </div>
+      <button
+        (click)="loadCategories()"
+        class="btn btn-secondary"
+        [disabled]="loading()"
+      >
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="card text-center py-12">
+      <div class="inline-block animate-spin h-8 w-8 border-4 border-primary-600 border-t-transparent rounded-full"></div>
+      <p class="mt-4 text-gray-600">Cargando categorías...</p>
+    </div>
+  }
+
+  <!-- Categories Table -->
+  @else if (filteredCategories().length > 0) {
+    <div class="card overflow-hidden p-0">
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                ID
+              </th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Nombre
+              </th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Días Vida Útil
+              </th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Fecha Creación
+              </th>
+              <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Acciones
+              </th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            @for (category of filteredCategories(); track category.id_categoria) {
+              <tr class="hover:bg-gray-50 transition-colors">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                  #{{ category.id_categoria }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="flex items-center">
+                    <div class="h-10 w-10 flex-shrink-0 bg-primary-100 rounded-lg flex items-center justify-center">
+                      <svg class="h-6 w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                      </svg>
+                    </div>
+                    <div class="ml-4">
+                      <div class="text-sm font-medium text-gray-900">{{ category.nombre }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                    {{ category.dias_vida_util ?? 7 }} días
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  {{ category.created_at ? (category.created_at | date: 'dd/MM/yyyy') : '-' }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                  @if (canEdit()) {
+                    <button
+                      (click)="editCategory(category.id_categoria)"
+                      class="text-primary-600 hover:text-primary-900 inline-flex items-center"
+                      title="Editar"
+                    >
+                      <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                    </button>
+                  }
+                  @if (canDelete()) {
+                    <button
+                      (click)="deleteCategory(category)"
+                      class="text-danger-600 hover:text-danger-900 inline-flex items-center"
+                      title="Eliminar"
+                    >
+                      <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Results summary -->
+    <div class="text-sm text-gray-500 text-center">
+      Mostrando {{ filteredCategories().length }} de {{ categories().length }} categorías
+    </div>
+  }
+
+  <!-- Empty State -->
+  @else if (!loading() && categories().length === 0) {
+    <div class="card text-center py-12">
+      <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+      </svg>
+      <h3 class="mt-2 text-sm font-medium text-gray-900">No hay categorías</h3>
+      <p class="mt-1 text-sm text-gray-500">Comienza creando una nueva categoría.</p>
+      @if (canCreate()) {
+        <div class="mt-6">
+          <button
+            (click)="createCategory()"
+            class="btn btn-primary"
+          >
+            <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Nueva Categoría
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- No Search Results -->
+  @else if (searchTerm()) {
+    <div class="card text-center py-12">
+      <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+      <h3 class="mt-2 text-sm font-medium text-gray-900">No se encontraron resultados</h3>
+      <p class="mt-1 text-sm text-gray-500">No hay categorías que coincidan con "{{ searchTerm() }}"</p>
+      <div class="mt-6">
+        <button
+          (click)="searchTerm.set('')"
+          class="btn btn-secondary"
+        >
+          Limpiar búsqueda
+        </button>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,18 @@
+/* MainLayout Component Styles */
+
+/* Ensure sidebar stays below navbar */
+aside {
+  overflow-y: auto;
+}
+
+/* Smooth transitions for sidebar */
+.transform {
+  will-change: transform;
+}
+
+/* Close user menu when clicking outside */
+@media (max-width: 768px) {
+  aside {
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+  }
+}

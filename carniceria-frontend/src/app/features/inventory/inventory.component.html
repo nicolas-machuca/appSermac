@@ -1,0 +1,282 @@
+<div class="max-w-7xl mx-auto space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900">Inventario</h1>
+      <p class="mt-1 text-sm text-gray-500">Control de stock por sucursal</p>
+    </div>
+    @if (canManageInventory()) {
+      <button
+        (click)="navigateToAjustar()"
+        class="btn btn-primary"
+        title="Registrar ajuste de inventario"
+      >
+        <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Ajustar Inventario
+      </button>
+    }
+  </div>
+
+  <!-- Filters Card -->
+  <div class="card">
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- Search -->
+      <div class="flex-1 min-w-[250px] relative">
+        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+        <input
+          type="text"
+          [value]="searchTerm()"
+          (input)="onSearchChange($event)"
+          placeholder="Buscar producto..."
+          class="input pl-10"
+        />
+      </div>
+
+      <!-- Sucursal Filter -->
+      <div class="w-48">
+        <select
+          [value]="selectedSucursalId() || ''"
+          (change)="onSucursalChange($event)"
+          class="input"
+        >
+          <option value="">Todas las sucursales</option>
+          @for (sucursal of sucursales(); track sucursal.id_sucursal) {
+            <option [value]="sucursal.id_sucursal">{{ sucursal.nombre }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Low Stock Toggle -->
+      <label class="flex items-center space-x-2 cursor-pointer">
+        <input
+          type="checkbox"
+          [checked]="showOnlyLowStock()"
+          (change)="toggleLowStock()"
+          class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
+        />
+        <span class="text-sm text-gray-700">Solo stock bajo</span>
+      </label>
+
+      <!-- Clear Filters -->
+      <button
+        (click)="clearFilters()"
+        class="btn btn-secondary"
+      >
+        Limpiar
+      </button>
+
+      <!-- Refresh -->
+      <button
+        (click)="loadData()"
+        class="btn btn-secondary"
+        [disabled]="loading()"
+      >
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="card text-center py-12">
+      <div class="inline-block animate-spin h-8 w-8 border-4 border-primary-600 border-t-transparent rounded-full"></div>
+      <p class="mt-4 text-gray-600">Cargando inventario...</p>
+    </div>
+  }
+
+  <!-- Inventory Table -->
+  @else if (filteredInventories().length > 0) {
+    <div class="card overflow-hidden p-0">
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Producto
+              </th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Sucursal
+              </th>
+              <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Stock Actual
+              </th>
+              <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Stock Mínimo
+              </th>
+              <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Estado
+              </th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Última Actualización
+              </th>
+              <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Acciones
+              </th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            @for (item of filteredInventories(); track item.id_inventario) {
+              <tr class="hover:bg-gray-50 transition-colors" [class.bg-red-50]="item.bajo_stock">
+                <!-- Producto -->
+                <td class="px-6 py-4">
+                  <div class="flex items-center">
+                    <div class="h-10 w-10 flex-shrink-0 bg-primary-100 rounded-lg flex items-center justify-center">
+                      <svg class="h-6 w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                      </svg>
+                    </div>
+                    <div class="ml-4">
+                      <div class="text-sm font-medium text-gray-900">{{ item.producto_nombre }}</div>
+                      <div class="text-sm text-gray-500">Código: {{ item.producto_codigo }}</div>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Sucursal -->
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                    {{ item.sucursal_nombre }}
+                  </span>
+                </td>
+
+                <!-- Stock Actual -->
+                <td class="px-6 py-4 whitespace-nowrap text-center">
+                  <div class="text-sm font-semibold" [class.text-red-600]="item.bajo_stock" [class.text-gray-900]="!item.bajo_stock">
+                    {{ formatNumber(item.cantidad) }} {{ item.unidad_medida }}
+                  </div>
+                </td>
+
+                <!-- Stock Mínimo -->
+                <td class="px-6 py-4 whitespace-nowrap text-center">
+                  <div class="text-sm text-gray-500">
+                    {{ formatNumber(item.stock_minimo) }} {{ item.unidad_medida }}
+                  </div>
+                </td>
+
+                <!-- Estado -->
+                <td class="px-6 py-4 whitespace-nowrap text-center">
+                  @if (item.bajo_stock) {
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                      <svg class="h-4 w-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                      </svg>
+                      Bajo
+                    </span>
+                  } @else {
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                      <svg class="h-4 w-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                      </svg>
+                      OK
+                    </span>
+                  }
+                </td>
+
+                <!-- Última Actualización -->
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  {{ item.fecha_actualizacion ? (item.fecha_actualizacion | date: 'dd/MM/yyyy HH:mm') : '-' }}
+                </td>
+
+                <!-- Acciones -->
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                  <button
+                    (click)="adjustInventory(item)"
+                    class="text-primary-600 hover:text-primary-900 inline-flex items-center"
+                    title="Ajustar inventario"
+                  >
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+
+                  <button
+                    (click)="viewMovimientos(item)"
+                    class="text-blue-600 hover:text-blue-900 inline-flex items-center"
+                    title="Ver movimientos"
+                  >
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                  </button>
+
+                  @if (canDeleteInventory()) {
+                    <button
+                      (click)="deleteInventory(item)"
+                      class="text-danger-600 hover:text-danger-900 inline-flex items-center"
+                      title="Eliminar"
+                    >
+                      <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Results summary -->
+    <div class="text-sm text-gray-500 text-center">
+      Mostrando {{ filteredInventories().length }} de {{ enrichedInventories().length }} registros
+      @if (showOnlyLowStock()) {
+        <span class="text-red-600 font-medium">
+          ({{ filteredInventories().length }} con stock bajo)
+        </span>
+      }
+    </div>
+  }
+
+  <!-- Empty State -->
+  @else if (!loading() && enrichedInventories().length === 0) {
+    <div class="card text-center py-12">
+      <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+      </svg>
+      <h3 class="mt-2 text-sm font-medium text-gray-900">No hay registros de inventario</h3>
+      <p class="mt-1 text-sm text-gray-500">Comienza registrando stock de productos en sucursales.</p>
+      @if (canManageInventory()) {
+        <div class="mt-6">
+          <button
+            (click)="navigateToAjustar()"
+            class="btn btn-primary"
+          >
+            <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Registrar Inventario Inicial
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- No Search Results -->
+  @else if (searchTerm() || selectedSucursalId() || showOnlyLowStock()) {
+    <div class="card text-center py-12">
+      <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+      <h3 class="mt-2 text-sm font-medium text-gray-900">No se encontraron resultados</h3>
+      <p class="mt-1 text-sm text-gray-500">Intenta ajustar los filtros de búsqueda.</p>
+      <div class="mt-6">
+        <button
+          (click)="clearFilters()"
+          class="btn btn-secondary"
+        >
+          Limpiar Filtros
+        </button>
+      </div>
+    </div>
+  }
+</div>

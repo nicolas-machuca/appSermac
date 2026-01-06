@@ -1,0 +1,42 @@
+# Binarios compilados
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+crud-carniceria
+crud-carniceria.exe
+
+# Archivos de test
+*.test
+
+# Output de cobertura
+*.out
+coverage.txt
+
+# Dependencias
+vendor/
+
+# Variables de entorno (IMPORTANTE: nunca subir credenciales)
+.env
+.env.local
+.env.*.local
+
+# Archivos de IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+
+# Archivos temporales
+tmp/
+temp/
+
+# Builds
+dist/
+build/

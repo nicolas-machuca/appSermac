@@ -1,0 +1,178 @@
+# ============================================================================
+# PROJECT: appSermac - Butcher Shop Management System
+# Git Ignore File - Exclude sensitive and generated files
+# ============================================================================
+
+# ============================================================================
+# BACKEND (Go) - crud-carniceria/
+# ============================================================================
+
+# Go binaries and executables
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+crud-carniceria/crud-carniceria
+crud-carniceria/crud-carniceria-test
+crud-carniceria/*.exe
+
+# Go test files
+*.test
+*.out
+coverage.txt
+*.prof
+
+# Go build cache
+go.sum.lock
+
+# Environment files (CRITICAL - Contains secrets!)
+.env
+.env.local
+.env.*.local
+crud-carniceria/.env
+
+# Keep the example file for reference
+!.env.example
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Temporary utility scripts (one-time use)
+crud-carniceria/check_users.go
+crud-carniceria/quick_check.go
+crud-carniceria/create_valid_users.go
+crud-carniceria/fix_passwords.go
+crud-carniceria/create_test_users.go
+crud-carniceria/generate_hashes.go
+crud-carniceria/user_manager.go
+crud-carniceria/check_branches.go
+
+# CSV data files (may contain sensitive customer data)
+*.csv
+
+# ============================================================================
+# FRONTEND (Angular) - carniceria-frontend/
+# ============================================================================
+
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Angular build outputs
+dist/
+dist-server/
+tmp/
+out-tsc/
+bazel-out/
+
+# Angular cache
+.angular/
+.angular/cache/
+
+# Compiled files
+*.js.map
+*.css.map
+
+# ============================================================================
+# PYTHON (Root venv - should be removed)
+# ============================================================================
+
+venv/
+env/
+ENV/
+*.pyc
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ============================================================================
+# IDEs and Editors
+# ============================================================================
+
+# VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# IntelliJ / WebStorm / GoLand
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+.\#*
+
+# ============================================================================
+# Operating System
+# ============================================================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+
+# Linux
+.directory
+.Trash-*
+
+# ============================================================================
+# Logs and Temporary Files
+# ============================================================================
+
+*.log
+logs/
+*.tmp
+*.temp
+temp/
+
+# ============================================================================
+# Claude Code
+# ============================================================================
+
+# Keep Claude settings but ignore local overrides
+.claude/settings.local.json
+
+# ============================================================================
+# Batch Files (Windows-specific startup scripts)
+# Keep these - they're useful for users
+# ============================================================================
+
+# INICIAR_APLICACION.bat - Keep
+# DETENER_APLICACION.bat - Keep
+# These are committed intentionally for ease of use
+
+# ============================================================================
+# Documentation and Guides
+# Keep all .md, .txt documentation files
+# ============================================================================
+
+# CLAUDE.md - Keep
+# README.md - Keep
+# API_REFERENCE.md - Keep
+# SECURITY.md - Keep
+# COMO_USAR_LA_APLICACION.txt - Keep

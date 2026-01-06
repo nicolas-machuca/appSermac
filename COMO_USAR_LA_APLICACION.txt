@@ -1,0 +1,205 @@
+================================================================================
+  GUÍA RÁPIDA - SISTEMA DE GESTIÓN CARNICERÍA
+================================================================================
+
+📋 ÍNDICE
+---------
+1. Inicio Rápido (con archivos .bat)
+2. Inicio Manual (desde CMD)
+3. Credenciales de Acceso
+4. URLs de la Aplicación
+5. Solución de Problemas
+6. Comandos Útiles
+
+================================================================================
+1. INICIO RÁPIDO (CON ARCHIVOS .BAT)
+================================================================================
+
+La forma más fácil de iniciar la aplicación:
+
+✅ INICIAR TODO:
+   → Hacer doble clic en: INICIAR_APLICACION.bat
+
+   Esto abrirá:
+   - Una ventana CMD para el Backend (Go)
+   - Una ventana CMD para el Frontend (Angular)
+   - Tu navegador en http://localhost:4200
+
+❌ DETENER TODO:
+   → Hacer doble clic en: DETENER_APLICACION.bat
+
+   O simplemente cerrar las ventanas de CMD del backend y frontend.
+
+================================================================================
+2. INICIO MANUAL (DESDE CMD)
+================================================================================
+
+Si prefieres iniciar manualmente o aprender el proceso:
+
+PASO 1: Abrir DOS ventanas de CMD
+   - Presiona Win + R
+   - Escribe "cmd" y Enter
+   - Repite para abrir la segunda ventana
+
+PASO 2: Iniciar el Backend (Ventana 1)
+   cd C:\Users\nicol\Desktop\crud-carniceria
+   go run main.go
+
+   ✅ Espera ver: "Listening and serving HTTP on :8080"
+
+PASO 3: Iniciar el Frontend (Ventana 2)
+   cd C:\Users\nicol\Desktop\carniceria-frontend
+   npm start
+
+   ✅ Espera ver: "Local: http://localhost:4200/"
+
+PASO 4: Abrir Navegador
+   → Ve a: http://localhost:4200
+
+PARA DETENER:
+   - En cada ventana CMD, presiona: Ctrl + C
+   - Cuando pregunte "Terminar trabajo por lotes (S/N)?", escribe: S
+
+================================================================================
+3. CREDENCIALES DE ACCESO
+================================================================================
+
+👤 ADMINISTRADOR (Acceso completo):
+   Usuario:    admin.matriz
+   Contraseña: admin123
+
+👤 VENDEDOR (Ventas y productos):
+   Usuario:    vendedor1
+   Contraseña: vendedor123
+
+👤 ENCARGADO (Inventario y reportes):
+   Usuario:    encargado1
+   Contraseña: encargado123
+
+================================================================================
+4. URLs DE LA APLICACIÓN
+================================================================================
+
+🌐 Frontend (Interfaz de Usuario):
+   http://localhost:4200
+
+🔧 Backend (API):
+   http://localhost:8080
+
+📊 Rutas Disponibles en el Frontend:
+   - Dashboard:       http://localhost:4200/dashboard
+   - Productos:       http://localhost:4200/products
+   - Categorías:      http://localhost:4200/categories
+   - Inventario:      http://localhost:4200/inventory
+   - POS:             http://localhost:4200/pos
+   - Clientes:        http://localhost:4200/customers
+   - Ventas:          http://localhost:4200/sales
+   - Reportes:        http://localhost:4200/reports (Solo ADMIN)
+   - Administración:  http://localhost:4200/admin (Solo ADMIN)
+
+================================================================================
+5. SOLUCIÓN DE PROBLEMAS
+================================================================================
+
+❌ ERROR: "Puerto 8080 ya está en uso"
+   SOLUCIÓN:
+   1. Abrir CMD como Administrador
+   2. Ejecutar: netstat -ano | findstr :8080
+   3. Anotar el PID (último número)
+   4. Ejecutar: taskkill /F /PID [número]
+
+   O usar: DETENER_APLICACION.bat
+
+❌ ERROR: "Puerto 4200 ya está en uso"
+   SOLUCIÓN:
+   1. Abrir CMD como Administrador
+   2. Ejecutar: netstat -ano | findstr :4200
+   3. Anotar el PID (último número)
+   4. Ejecutar: taskkill /F /PID [número]
+
+   O usar: DETENER_APLICACION.bat
+
+❌ ERROR: "Database connection failed"
+   SOLUCIÓN:
+   1. Verifica que PostgreSQL esté corriendo
+   2. Verifica las credenciales en: crud-carniceria\.env
+   3. Comprueba que la base de datos TEST1 existe
+
+❌ ERROR: "go: command not found"
+   SOLUCIÓN:
+   - Go no está instalado o no está en el PATH
+   - Descarga Go desde: https://go.dev/dl/
+   - Reinicia CMD después de instalar
+
+❌ ERROR: "npm: command not found"
+   SOLUCIÓN:
+   - Node.js/npm no está instalado o no está en el PATH
+   - Descarga Node.js desde: https://nodejs.org/
+   - Reinicia CMD después de instalar
+
+❌ ERROR: Login no funciona
+   SOLUCIÓN:
+   - Verifica que el backend esté corriendo (puerto 8080)
+   - Usa las credenciales correctas (admin.matriz / admin123)
+   - Revisa la consola del navegador (F12) para ver errores
+
+================================================================================
+6. COMANDOS ÚTILES
+================================================================================
+
+🔍 VER PROCESOS EN PUERTOS:
+   netstat -ano | findstr :8080
+   netstat -ano | findstr :4200
+
+🛑 MATAR PROCESO POR PID:
+   taskkill /F /PID [número]
+
+✅ VERIFICAR INSTALACIONES:
+   go version
+   node --version
+   npm --version
+
+🔄 RECONSTRUIR FRONTEND:
+   cd C:\Users\nicol\Desktop\carniceria-frontend
+   npm run build
+
+🗄️ CONECTAR A LA BASE DE DATOS (si tienes psql):
+   psql -h localhost -U postgres -d TEST1
+
+📦 INSTALAR DEPENDENCIAS (si es necesario):
+   Backend:
+   cd C:\Users\nicol\Desktop\crud-carniceria
+   go mod download
+
+   Frontend:
+   cd C:\Users\nicol\Desktop\carniceria-frontend
+   npm install
+
+================================================================================
+📚 DOCUMENTACIÓN ADICIONAL
+================================================================================
+
+Para más información técnica, consulta:
+- crud-carniceria/API_REFERENCE.md (Documentación de la API)
+- crud-carniceria/SECURITY.md (Seguridad y autenticación)
+- crud-carniceria/README_USUARIOS.md (Gestión de usuarios)
+- carniceria-frontend/README.md (Documentación del frontend)
+
+================================================================================
+💡 TIPS
+================================================================================
+
+1. Siempre inicia el BACKEND primero, luego el FRONTEND
+2. Mantén las ventanas de CMD abiertas mientras uses la aplicación
+3. Para ver los logs en tiempo real, observa las ventanas de CMD
+4. Si algo no funciona, revisa los mensajes de error en las ventanas de CMD
+5. Usa Ctrl + C para detener los servicios de forma limpia
+
+================================================================================
+✅ LA APLICACIÓN ESTÁ LISTA PARA USAR
+================================================================================
+
+Backend corriendo en:   http://localhost:8080
+Frontend corriendo en:  http://localhost:4200
+
+¡Disfruta del sistema! 🚀

@@ -1,0 +1,233 @@
+<div class="max-w-4xl mx-auto space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900">{{ pageTitle() }}</h1>
+      <p class="mt-1 text-sm text-gray-500">
+        {{ isEditMode() ? 'Modifica los datos del producto' : 'Completa los datos del nuevo producto' }}
+      </p>
+    </div>
+    <button
+      type="button"
+      (click)="onCancel()"
+      class="btn btn-secondary"
+    >
+      Volver
+    </button>
+  </div>
+
+  <!-- Form -->
+  <form [formGroup]="productForm" (ngSubmit)="onSubmit()" class="card space-y-6">
+    <!-- Product Code & Name -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Code -->
+      <div>
+        <label for="codigo" class="input-label">
+          Código del Producto <span class="text-danger-600">*</span>
+        </label>
+        <input
+          id="codigo"
+          type="text"
+          formControlName="codigo"
+          placeholder="Ej: PROD-001"
+          class="input-field"
+          [class.border-danger-500]="hasError('codigo', 'required')"
+        >
+        @if (hasError('codigo', 'required')) {
+          <p class="mt-1 text-sm text-danger-600">El código es requerido</p>
+        }
+        @if (hasError('codigo', 'maxlength')) {
+          <p class="mt-1 text-sm text-danger-600">Máximo 50 caracteres</p>
+        }
+      </div>
+
+      <!-- Name -->
+      <div>
+        <label for="nombre" class="input-label">
+          Nombre del Producto <span class="text-danger-600">*</span>
+        </label>
+        <input
+          id="nombre"
+          type="text"
+          formControlName="nombre"
+          placeholder="Ej: Asado de Tira"
+          class="input-field"
+          [class.border-danger-500]="hasError('nombre', 'required')"
+        >
+        @if (hasError('nombre', 'required')) {
+          <p class="mt-1 text-sm text-danger-600">El nombre es requerido</p>
+        }
+        @if (hasError('nombre', 'maxlength')) {
+          <p class="mt-1 text-sm text-danger-600">Máximo 200 caracteres</p>
+        }
+      </div>
+    </div>
+
+    <!-- Category & Unit -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Category -->
+      <div>
+        <label for="id_categoria" class="input-label">
+          Categoría <span class="text-danger-600">*</span>
+        </label>
+        <select
+          id="id_categoria"
+          formControlName="id_categoria"
+          class="input-field"
+          [class.border-danger-500]="hasError('id_categoria', 'required')"
+        >
+          <option [value]="null">Selecciona una categoría</option>
+          @for (category of getActiveCategories(); track category.id_categoria) {
+            <option [value]="category.id_categoria">
+              {{ category.nombre }}
+            </option>
+          }
+        </select>
+        @if (hasError('id_categoria', 'required')) {
+          <p class="mt-1 text-sm text-danger-600">La categoría es requerida</p>
+        }
+      </div>
+
+      <!-- Unit of Measurement -->
+      <div>
+        <label for="unidad_medida" class="input-label">
+          Unidad de Medida <span class="text-danger-600">*</span>
+        </label>
+        <select
+          id="unidad_medida"
+          formControlName="unidad_medida"
+          class="input-field"
+          [class.border-danger-500]="hasError('unidad_medida', 'required')"
+        >
+          @for (unidad of unidades; track unidad.value) {
+            <option [value]="unidad.value">{{ unidad.label }}</option>
+          }
+        </select>
+        @if (hasError('unidad_medida', 'required')) {
+          <p class="mt-1 text-sm text-danger-600">La unidad de medida es requerida</p>
+        }
+      </div>
+    </div>
+
+    <!-- Prices -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Sale Price -->
+      <div>
+        <label for="precio_venta" class="input-label">
+          Precio de Venta <span class="text-danger-600">*</span>
+        </label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">$</span>
+          <input
+            id="precio_venta"
+            type="number"
+            formControlName="precio_venta"
+            placeholder="0"
+            step="1"
+            min="0"
+            class="input-field pl-7"
+            [class.border-danger-500]="hasError('precio_venta', 'required') || hasError('precio_venta', 'min')"
+          >
+        </div>
+        @if (hasError('precio_venta', 'required')) {
+          <p class="mt-1 text-sm text-danger-600">El precio de venta es requerido</p>
+        }
+        @if (hasError('precio_venta', 'min')) {
+          <p class="mt-1 text-sm text-danger-600">Debe ser mayor o igual a 0</p>
+        }
+      </div>
+
+      <!-- Cost Price -->
+      <div>
+        <label for="precio_costo" class="input-label">
+          Precio de Costo <span class="text-danger-600">*</span>
+        </label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">$</span>
+          <input
+            id="precio_costo"
+            type="number"
+            formControlName="precio_costo"
+            placeholder="0"
+            step="1"
+            min="0"
+            class="input-field pl-7"
+            [class.border-danger-500]="hasError('precio_costo', 'required') || hasError('precio_costo', 'min')"
+          >
+        </div>
+        @if (hasError('precio_costo', 'required')) {
+          <p class="mt-1 text-sm text-danger-600">El precio de costo es requerido</p>
+        }
+        @if (hasError('precio_costo', 'min')) {
+          <p class="mt-1 text-sm text-danger-600">Debe ser mayor o igual a 0</p>
+        }
+      </div>
+
+      <!-- Minimum Stock -->
+      <div>
+        <label for="stock_minimo" class="input-label">
+          Stock Mínimo <span class="text-danger-600">*</span>
+        </label>
+        <input
+          id="stock_minimo"
+          type="number"
+          formControlName="stock_minimo"
+          placeholder="0"
+          step="1"
+          min="0"
+          class="input-field"
+          [class.border-danger-500]="hasError('stock_minimo', 'required') || hasError('stock_minimo', 'min')"
+        >
+        @if (hasError('stock_minimo', 'required')) {
+          <p class="mt-1 text-sm text-danger-600">El stock mínimo es requerido</p>
+        }
+        @if (hasError('stock_minimo', 'min')) {
+          <p class="mt-1 text-sm text-danger-600">Debe ser mayor o igual a 0</p>
+        }
+      </div>
+    </div>
+
+    <!-- Active Status (only in edit mode) -->
+    @if (isEditMode()) {
+      <div>
+        <label class="flex items-center space-x-3 cursor-pointer">
+          <input
+            type="checkbox"
+            formControlName="activo"
+            class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
+          >
+          <span class="text-sm font-medium text-gray-700">
+            Producto activo
+          </span>
+        </label>
+        <p class="mt-1 text-sm text-gray-500">
+          Los productos inactivos no estarán disponibles para la venta
+        </p>
+      </div>
+    }
+
+    <!-- Form Actions -->
+    <div class="flex items-center justify-end space-x-3 pt-6 border-t border-gray-200">
+      <button
+        type="button"
+        (click)="onCancel()"
+        class="btn btn-secondary"
+        [disabled]="isSubmitting()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="isSubmitting()"
+      >
+        @if (isSubmitting()) {
+          <span class="inline-block animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full mr-2"></span>
+          Guardando...
+        } @else {
+          {{ isEditMode() ? 'Actualizar' : 'Crear' }} Producto
+        }
+      </button>
+    </div>
+  </form>
+</div>
